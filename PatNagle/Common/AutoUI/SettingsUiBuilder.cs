@@ -21,7 +21,8 @@ public static class SettingsUiBuilder
 {
     // ponytail: only scalar/bool/enum members are rendered. Nested [PropertyMember] classes
     // aren't used by AppSettings, so recursion is omitted; add it if a nested settings class appears.
-    public static Window CreateAutoUISettingsDialog(this object settings)
+    /// <param name="footer">Optional control shown bottom-left, beside the Done button.</param>
+    public static Window CreateAutoUISettingsDialog(this object settings, Control? footer = null)
     {
         var type = settings.GetType();
 
@@ -67,17 +68,25 @@ public static class SettingsUiBuilder
         {
             Content = "Done",
             Classes = { "primary" },
-            HorizontalAlignment = HorizontalAlignment.Right,
             MinWidth = 120,
             FontSize = 13,
-            Padding = new Thickness(16, 8),
-            Margin = new Thickness(16)
+            Padding = new Thickness(16, 8)
         };
+
+        var footerBar = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(16) };
+        if (footer != null)
+        {
+            footer.VerticalAlignment = VerticalAlignment.Center;
+            footerBar.Children.Add(footer);
+        }
+
+        Grid.SetColumn(closeButton, 1);
+        footerBar.Children.Add(closeButton);
 
         // No ScrollViewer: the window sizes to fit so every setting is visible at once.
         var root = new DockPanel();
-        DockPanel.SetDock(closeButton, Dock.Bottom);
-        root.Children.Add(closeButton);
+        DockPanel.SetDock(footerBar, Dock.Bottom);
+        root.Children.Add(footerBar);
         root.Children.Add(body);
 
         var window = new Window

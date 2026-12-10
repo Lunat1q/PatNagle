@@ -179,7 +179,11 @@ public partial class MainWindow : Window
 
     private async void Settings_Click(object? sender, RoutedEventArgs e)
     {
-        var dialog = AppSettings.Instance.CreateAutoUISettingsDialog();
+        var dialog = AppSettings.Instance.CreateAutoUISettingsDialog(new HyperlinkButton
+        {
+            Content = "github.com/Lunat1q/PatNagle",
+            NavigateUri = new Uri("https://github.com/Lunat1q/PatNagle")
+        });
         await dialog.ShowDialog(this);
         UpdateChart();
         RegisterHotkeys();
