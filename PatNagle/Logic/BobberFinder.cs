@@ -82,6 +82,7 @@ internal class BobberFinder
             var hooks = 0;
             var fails = 0;
             context.Running = true;
+            UpdateStats(context, casts, hooks, fails);
             _mouse.Reset();
             var iteration = 0;
             var lastPeriodic = DateTime.Now;
@@ -178,6 +179,7 @@ internal class BobberFinder
                                 this.OnBobberFound("???");
                                 Thread.Sleep(MouseControl.GetRandomDelay(2500));
                                 casts++;
+                                UpdateStats(context, casts, hooks, fails);
                                 iteration = 0;
                             }
                         }
@@ -208,6 +210,7 @@ internal class BobberFinder
                         Thread.Sleep(MouseControl.GetRandomDelay(2500));
                         fails++;
                         casts++;
+                        UpdateStats(context, casts, hooks, fails);
                         iteration = 0;
                     }
 

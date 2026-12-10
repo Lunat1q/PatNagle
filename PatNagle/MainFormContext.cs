@@ -6,17 +6,20 @@ using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using LiveChartsCore.SkiaSharpView.Painting.Effects;
 using PatNagle.Common;
+using PatNagle.UI;
 using PatNagle.User;
-using SkiaSharp;
 
 namespace PatNagle;
 
 internal class MainFormContext : Notified
 {
-    private string _fishingStatus = "Unknown";
+    private string _fishingStatus = "Ready";
     private bool _running;
     private RectangularSection[] _sections = Array.Empty<RectangularSection>();
-    private string _stats = "Not run";
+    private int _casts;
+    private int _hooks;
+    private int _fails;
+    private string _startStopHotkey = string.Empty;
 
     public MainFormContext()
     {
@@ -26,7 +29,8 @@ internal class MainFormContext : Notified
             {
                 Values = Items,
                 GeometryStroke = null,
-                GeometryFill = null
+                GeometryFill = null,
+                LineSmoothness = 0.3
             }
         };
     }
@@ -83,17 +87,44 @@ internal class MainFormContext : Notified
         }
     }
 
-    public string Stats
+    public int Casts
     {
-        get => _stats;
+        get => _casts;
+        private set
+        {
+            _casts = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public int Hooks
+    {
+        get => _hooks;
+        private set
+        {
+            _hooks = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public int Fails
+    {
+        get => _fails;
+        private set
+        {
+            _fails = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string HookRate => _hooks + _fails == 0 ? "–" : $"{100 * _hooks / (_hooks + _fails)}%";
+
+    public string StartStopHotkey
+    {
+        get => _startStopHotkey;
         set
         {
-            if (value == _stats)
-            {
-                return;
-            }
-
-            _stats = value;
+            _startStopHotkey = value;
             OnPropertyChanged();
         }
     }
@@ -108,6 +139,10 @@ internal class MainFormContext : Notified
 
     public void UpdateSections()
     {
+        var line = (LineSeries<int>)Series[0];
+        line.Stroke = new SolidColorPaint(Themes.Sk(Themes.Current.AccentHover)) { StrokeThickness = 2 };
+        line.Fill = new SolidColorPaint(Themes.Sk(Themes.Current.AccentHover, 0x28));
+
         Sections = new[]
         {
             new RectangularSection
@@ -116,8 +151,8 @@ internal class MainFormContext : Notified
                 Yj = -AppSettings.Instance.BobberDiveThreshold,
                 Stroke = new SolidColorPaint
                 {
-                    Color = SKColors.Red,
-                    StrokeThickness = 3,
+                    Color = Themes.Sk(Themes.Current.Bad),
+                    StrokeThickness = 2,
                     PathEffect = new DashEffect(new float[] { 6, 6 })
                 }
             }
@@ -126,7 +161,10 @@ internal class MainFormContext : Notified
 
     public void UpdateStats(int casts, int hooks, int fails)
     {
-        Stats = $"C:{casts}/H:{hooks}/F:{fails}";
+        Casts = casts;
+        Hooks = hooks;
+        Fails = fails;
+        OnPropertyChanged(nameof(HookRate));
     }
 
     public void ClearAllDistance()

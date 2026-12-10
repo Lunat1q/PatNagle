@@ -1,4 +1,5 @@
-using LiveChartsCore.SkiaSharpView;
+﻿using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
 using PatNagle.Common;
 using PatNagle.Common.AutoUI;
 using PatNagle.Logic;
@@ -36,6 +37,7 @@ public partial class MainWindow : Window
             }
         };
         UpdateChart();
+        Themes.Changed += UpdateChart;
         InitBobber();
     }
 
@@ -47,6 +49,7 @@ public partial class MainWindow : Window
 
     private void RegisterHotkeys()
     {
+        _hotKeyMgr?.UnregisterAll();
         KeyModifiers modifierToggle = KeyModifiers.None;
         if (AppSettings.Instance.StartStopWithControl)
         {
@@ -66,8 +69,16 @@ public partial class MainWindow : Window
         {
             modifierTopmost |= KeyModifiers.Alt;
         }
+        _context.StartStopHotkey = FormatHotkey(modifierToggle, AppSettings.Instance.StartStopKey);
         _hotKeyMgr?.RegisterHotKey(modifierToggle, AppSettings.Instance.StartStopKey, RunToggle);
         _hotKeyMgr?.RegisterHotKey(modifierTopmost, AppSettings.Instance.TopmostKey, TopMostToggle);
+    }
+
+    private static string FormatHotkey(KeyModifiers modifiers, Key key)
+    {
+        var ctrl = (modifiers & KeyModifiers.Control) != 0 ? "Ctrl+" : "";
+        var alt = (modifiers & KeyModifiers.Alt) != 0 ? "Alt+" : "";
+        return ctrl + alt + key;
     }
 
     private void TopMostToggle()
@@ -146,6 +157,7 @@ public partial class MainWindow : Window
     private void MetroWindow_Closing(object? sender, WindowClosingEventArgs e)
     {
         _bobberF.Stop();
+        Themes.Changed -= UpdateChart;
         _hotKeyMgr?.Dispose();
     }
 
@@ -157,7 +169,10 @@ public partial class MainWindow : Window
             new Axis
             {
                 MinLimit = -AppSettings.Instance.BobberDiveThreshold - 5,
-                MaxLimit = 0
+                MaxLimit = 0,
+                TextSize = 11,
+                LabelsPaint = new SolidColorPaint(Themes.Sk(Themes.Current.Muted)),
+                SeparatorsPaint = new SolidColorPaint(Themes.Sk(Themes.Current.CardBorder)) { StrokeThickness = 1 }
             }
         };
     }
@@ -167,6 +182,7 @@ public partial class MainWindow : Window
         var dialog = AppSettings.Instance.CreateAutoUISettingsDialog();
         await dialog.ShowDialog(this);
         UpdateChart();
+        RegisterHotkeys();
         AppSettings.Save();
     }
 

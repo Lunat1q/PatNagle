@@ -85,7 +85,9 @@ public class HotKeyManager : IDisposable
     private const uint ModifiersShift = 0x0004;
     private const uint ModifiersWin = 0x0008;
 
-    public void Dispose()
+    public void Dispose() => UnregisterAll();
+
+    public void UnregisterAll()
     {
         var handle = Handle;
         foreach (var id in _registeredIds)

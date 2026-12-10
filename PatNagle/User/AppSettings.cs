@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Input;
 using PatNagle.Common.AutoUI;
+using PatNagle.UI;
 using TiqUtils.Serialize;
 
 namespace PatNagle.User
@@ -40,6 +41,21 @@ namespace PatNagle.User
         [PropertyMember]
         public Key CastKey { get; set; } = Key.E;
 
+        private AppTheme _theme = AppTheme.Midnight;
+
+        // Applies on set so the settings dialog previews the theme live.
+        [PropertyMember]
+        [PropertyGroup("Appearance")]
+        public AppTheme Theme
+        {
+            get => _theme;
+            set
+            {
+                _theme = value;
+                Themes.Apply(value);
+            }
+        }
+
         [PropertyMember]
         [PropertyGroup("Start/Stop")]
         public Key StartStopKey { get; set; } = Key.F;
@@ -67,7 +83,7 @@ namespace PatNagle.User
         [PropertyMember]
         [DisplayName("Delay (min)")]
         [PropertyGroup("Periodic Key")]
-        [SliderLimits(1, 10, 1, 1, 1)]
+        [SliderLimits(1, 30, 1, 1, 1)]
         public int PeriodicDelayMinutes { get; set; } = 5;
 
         [PropertyMember]
@@ -89,7 +105,7 @@ namespace PatNagle.User
         [PropertyMember]
         [DisplayName("Delay (min)")]
         [PropertyGroup("Periodic Key 2")]
-        [SliderLimits(1, 10, 1, 1, 1)]
+        [SliderLimits(1, 30, 1, 1, 1)]
         public int PeriodicKey2DelayMinutes { get; set; } = 5;
 
         [PropertyMember]

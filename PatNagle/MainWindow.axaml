@@ -5,41 +5,113 @@
         xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Avalonia;assembly=LiveChartsCore.SkiaSharpView.Avalonia"
         x:Class="PatNagle.MainWindow"
         mc:Ignorable="d"
-        MinHeight="550" MinWidth="400" Icon="/PatNagle.ico"
-        Title="Pat Nagle Wonder Lure" Height="550" Width="400"
+        MinHeight="560" MinWidth="400" Icon="/PatNagle.ico"
+        Title="Pat Nagle Wonder Lure" Height="620" Width="420"
         Loaded="MetroWindow_Loaded" Closing="MetroWindow_Closing">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-        <Grid Grid.Row="0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1*"/>
-                <ColumnDefinition Width="1*"/>
-            </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="{Binding FishingStatus, StringFormat='Status: {0}'}" HorizontalAlignment="Center"/>
-            <TextBlock Grid.Column="1" Text="{Binding Stats}" HorizontalAlignment="Center"/>
+    <Window.Styles>
+        <Style Selector="Border.stat TextBlock.value">
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style Selector="Border.stat">
+            <Setter Property="Padding" Value="12,10"/>
+        </Style>
+        <Style Selector="Border.pill">
+            <Setter Property="Background" Value="{DynamicResource PillBackground}"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="10,4"/>
+        </Style>
+        <Style Selector="Border.pill.running">
+            <Setter Property="Background" Value="{DynamicResource PillRunningBackground}"/>
+        </Style>
+        <Style Selector="Border.pill Ellipse">
+            <Setter Property="Fill" Value="{DynamicResource MutedText}"/>
+        </Style>
+        <Style Selector="Border.pill.running Ellipse">
+            <Setter Property="Fill" Value="{DynamicResource GoodBrush}"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" Margin="16" RowSpacing="12">
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <StackPanel>
+                <TextBlock Text="Pat Nagle" FontSize="20" FontWeight="Bold"/>
+                <TextBlock Classes="muted" Text="Wonder Lure" FontSize="12"/>
+            </StackPanel>
+            <Border Grid.Column="1" Classes="pill" Classes.running="{Binding Running}" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Ellipse Width="8" Height="8" VerticalAlignment="Center"/>
+                    <TextBlock Text="Running" IsVisible="{Binding Running}" FontSize="12" FontWeight="SemiBold"/>
+                    <TextBlock Text="Idle" IsVisible="{Binding !Running}" FontSize="12" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
         </Grid>
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1*"/>
-                <ColumnDefinition Width="1*"/>
-            </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="{Binding Running, StringFormat='Is Running: {0}'}" HorizontalAlignment="Center"/>
+
+        <!-- Current status -->
+        <Border Grid.Row="1" Classes="card">
+            <StackPanel>
+                <TextBlock Classes="caption" Text="STATUS"/>
+                <TextBlock Text="{Binding FishingStatus}" FontSize="18" FontWeight="SemiBold" Margin="0,2,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Stats -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+            <Border Grid.Column="0" Classes="card stat">
+                <StackPanel>
+                    <TextBlock Classes="caption" Text="CASTS"/>
+                    <TextBlock Classes="value" Text="{Binding Casts}"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Classes="card stat">
+                <StackPanel>
+                    <TextBlock Classes="caption" Text="HOOKS"/>
+                    <TextBlock Classes="value" Text="{Binding Hooks}" Foreground="{DynamicResource GoodBrush}"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Classes="card stat">
+                <StackPanel>
+                    <TextBlock Classes="caption" Text="FAILS"/>
+                    <TextBlock Classes="value" Text="{Binding Fails}" Foreground="{DynamicResource BadBrush}"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="3" Classes="card stat">
+                <StackPanel>
+                    <TextBlock Classes="caption" Text="RATE"/>
+                    <TextBlock Classes="value" Text="{Binding HookRate}"/>
+                </StackPanel>
+            </Border>
         </Grid>
-        <lvc:CartesianChart Grid.Row="2" Name="Chart"
-                            Series="{Binding Series}"
-                            Sections="{Binding Sections}"
-                            TooltipPosition="Hidden">
-        </lvc:CartesianChart>
-        <StackPanel Grid.Row="3">
-            <Button Content="Region selector" Height="30" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="RegionSelector_Click"/>
-            <Button Content="Settings" Height="30" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="Settings_Click"/>
-            <Button Content="Run" Height="30" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="Run_Click"/>
-            <Button Content="Debug" Height="30" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="Debug_Click"/>
-        </StackPanel>
+
+        <!-- Dive chart -->
+        <Border Grid.Row="3" Classes="card" Padding="8,10,8,6">
+            <Grid RowDefinitions="Auto,*">
+                <TextBlock Classes="caption" Text="BOBBER DIVE" Margin="6,0,0,0"/>
+                <lvc:CartesianChart Grid.Row="1" Name="Chart"
+                                    Series="{Binding Series}"
+                                    Sections="{Binding Sections}"
+                                    TooltipPosition="Hidden"/>
+            </Grid>
+        </Border>
+
+        <!-- Start / stop -->
+        <Button Grid.Row="4" Classes="primary" Classes.running="{Binding Running}" Click="Run_Click">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="▶  Start fishing" IsVisible="{Binding !Running}"/>
+                <TextBlock Text="■  Stop" IsVisible="{Binding Running}"/>
+                <Border Background="#33000000" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding StartStopHotkey}" FontSize="11" FontWeight="Normal"/>
+                </Border>
+            </StackPanel>
+        </Button>
+
+        <!-- Secondary actions -->
+        <Grid Grid.Row="5" ColumnDefinitions="*,*,*" ColumnSpacing="8">
+            <Button Grid.Column="0" Content="Region" Click="RegionSelector_Click"/>
+            <Button Grid.Column="1" Content="Settings" Click="Settings_Click"/>
+            <Button Grid.Column="2" Content="Debug" Click="Debug_Click"/>
+        </Grid>
     </Grid>
 </Window>

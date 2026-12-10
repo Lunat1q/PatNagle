@@ -25,61 +25,65 @@ public static class SettingsUiBuilder
     {
         var type = settings.GetType();
 
-        var panel = new StackPanel { Margin = new Thickness(10, 8, 10, 8), Spacing = 2 };
-
         var members = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(p => p.GetCustomAttribute<PropertyMemberAttribute>() != null && p.CanRead && p.CanWrite)
             .ToList();
 
-        // Preserve grouped, declaration-ish order: default group first, then named groups.
+        // Default (unnamed) group first, then named groups in declaration order.
         var groups = members
             .GroupBy(p => p.GetCustomAttribute<PropertyGroupAttribute>()?.GroupName ?? string.Empty)
             .OrderBy(g => g.Key == string.Empty ? 0 : 1)
-            .ThenBy(g => g.Key);
+            .ThenBy(g => g.Min(p => p.MetadataToken))
+            .ToList();
 
+        // Two columns of group cards, filled in order: left until it holds about half the rows.
+        var columns = new[] { new StackPanel { Spacing = 12 }, new StackPanel { Spacing = 12 } };
+        var total = groups.Sum(g => g.Count() + 2);
+        var leftRows = 0;
+        var col = 0;
         foreach (var group in groups)
         {
-            if (group.Key != string.Empty)
+            var size = group.Count() + 2; // rows + header/padding
+            if (col == 0 && leftRows + size / 2.0 > total / 2.0 && leftRows > 0)
             {
-                panel.Children.Add(new TextBlock
-                {
-                    Text = group.Key,
-                    FontWeight = FontWeight.Bold,
-                    Margin = new Thickness(0, 6, 0, 1)
-                });
+                col = 1;
             }
 
-            var ordered = group
-                .OrderBy(p => p.GetCustomAttribute<PropertyOrderAttribute>()?.Order ?? int.MaxValue)
-                .ThenBy(p => p.MetadataToken);
-
-            foreach (var prop in ordered)
-            {
-                var row = BuildRow(settings, prop);
-                if (row != null)
-                {
-                    panel.Children.Add(row);
-                }
-            }
+            columns[col].Children.Add(BuildGroupCard(settings, group.Key == string.Empty ? "General" : group.Key, group));
+            leftRows += col == 0 ? size : 0;
         }
+
+        var body = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("*,*"),
+            ColumnSpacing = 12,
+            Margin = new Thickness(16, 16, 16, 0)
+        };
+        Grid.SetColumn(columns[1], 1);
+        body.Children.Add(columns[0]);
+        body.Children.Add(columns[1]);
 
         var closeButton = new Button
         {
-            Content = "Close",
+            Content = "Done",
+            Classes = { "primary" },
             HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(10, 6, 10, 8)
+            MinWidth = 120,
+            FontSize = 13,
+            Padding = new Thickness(16, 8),
+            Margin = new Thickness(16)
         };
 
         // No ScrollViewer: the window sizes to fit so every setting is visible at once.
         var root = new DockPanel();
         DockPanel.SetDock(closeButton, Dock.Bottom);
         root.Children.Add(closeButton);
-        root.Children.Add(panel);
+        root.Children.Add(body);
 
         var window = new Window
         {
             Title = type.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? "Settings",
-            Width = 360,
+            Width = 780,
             SizeToContent = SizeToContent.Height,
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -88,6 +92,32 @@ public static class SettingsUiBuilder
         closeButton.Click += (_, _) => window.Close();
 
         return window;
+    }
+
+    private static Control BuildGroupCard(object settings, string title, IEnumerable<PropertyInfo> props)
+    {
+        var panel = new StackPanel { Spacing = 4 };
+        panel.Children.Add(new TextBlock
+        {
+            Text = title.ToUpperInvariant(),
+            Classes = { "caption" },
+            Margin = new Thickness(0, 0, 0, 4)
+        });
+
+        var ordered = props
+            .OrderBy(p => p.GetCustomAttribute<PropertyOrderAttribute>()?.Order ?? int.MaxValue)
+            .ThenBy(p => p.MetadataToken);
+
+        foreach (var prop in ordered)
+        {
+            var row = BuildRow(settings, prop);
+            if (row != null)
+            {
+                panel.Children.Add(row);
+            }
+        }
+
+        return new Border { Classes = { "card" }, Child = panel };
     }
 
     private static Control? BuildRow(object owner, PropertyInfo prop)
@@ -102,7 +132,7 @@ public static class SettingsUiBuilder
         {
             Text = GetLabel(prop),
             VerticalAlignment = VerticalAlignment.Center,
-            FontSize = 12,
+            FontSize = 13,
             TextTrimming = Avalonia.Media.TextTrimming.None,
             Margin = new Thickness(0, 0, 8, 0)
         };
@@ -110,8 +140,8 @@ public static class SettingsUiBuilder
         // Label left, editor right on a single line.
         var grid = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("150,*"),
-            Margin = new Thickness(0, 1, 0, 1)
+            ColumnDefinitions = new ColumnDefinitions("160,*"),
+            MinHeight = 32
         };
         Grid.SetColumn(label, 0);
         Grid.SetColumn(editor, 1);
@@ -126,12 +156,15 @@ public static class SettingsUiBuilder
 
         if (t == typeof(bool))
         {
-            var cb = new CheckBox
+            var cb = new ToggleSwitch
             {
                 IsChecked = (bool)(prop.GetValue(owner) ?? false),
+                OnContent = null,
+                OffContent = null,
+                HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center,
-                MinHeight = 0,
-                Padding = new Thickness(0)
+                MinWidth = 0,
+                MinHeight = 0
             };
             cb.IsCheckedChanged += (_, _) => prop.SetValue(owner, cb.IsChecked ?? false);
             return cb;
