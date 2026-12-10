@@ -118,9 +118,9 @@ public partial class MainWindow : Window
         Dispatcher.UIThread.Invoke(() => KeyboardControl.SimulatePress(AppSettings.Instance.CastKey));
     }
 
-    private void PeriodicDelegate()
+    private void PeriodicDelegate(Key key)
     {
-        Dispatcher.UIThread.Invoke(() => KeyboardControl.SimulatePress(AppSettings.Instance.PeriodicKey));
+        Dispatcher.UIThread.Invoke(() => KeyboardControl.SimulatePress(key));
     }
 
     private void HookDelegate()

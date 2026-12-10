@@ -85,21 +85,31 @@ internal class BobberFinder
             _mouse.Reset();
             var iteration = 0;
             var lastPeriodic = DateTime.Now;
+            var lastPeriodic2 = DateTime.Now;
 
-            // Press the configured key between attempts once the delay elapses, then wait so the
-            // in-game action finishes before the next cast. Never called mid-cast/mid-track.
+            // Press each configured key between attempts once its own delay elapses, then wait so the
+            // in-game action finishes before the next cast. Never called mid-cast/mid-track. Keys run
+            // one after another on this thread, each finishing its wait first, so they never overlap.
             void TryPeriodicPress()
             {
-                if (!settings.PeriodicKeyEnabled ||
-                    lastPeriodic.AddMinutes(settings.PeriodicDelayMinutes) > DateTime.Now)
+                TryPress(ref lastPeriodic, settings.PeriodicKeyEnabled, settings.PeriodicKey,
+                    settings.PeriodicDelayMinutes, settings.PeriodicWaitSeconds, "Periodic key...");
+                TryPress(ref lastPeriodic2, settings.PeriodicKey2Enabled, settings.PeriodicKey2,
+                    settings.PeriodicKey2DelayMinutes, settings.PeriodicKey2WaitSeconds, "Periodic key 2...");
+            }
+
+            void TryPress(ref DateTime last, bool enabled, Avalonia.Input.Key key, int delayMinutes,
+                          int waitSeconds, string status)
+            {
+                if (!enabled || last.AddMinutes(delayMinutes) > DateTime.Now)
                 {
                     return;
                 }
 
-                context.FishingStatus = "Periodic key...";
-                actions.PeriodicDelegate();
-                Thread.Sleep(settings.PeriodicWaitSeconds * 1000);
-                lastPeriodic = DateTime.Now;
+                context.FishingStatus = status;
+                actions.PeriodicDelegate(key);
+                Thread.Sleep(waitSeconds * 1000);
+                last = DateTime.Now;
             }
 
 

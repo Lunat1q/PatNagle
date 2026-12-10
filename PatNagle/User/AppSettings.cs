@@ -77,6 +77,28 @@ namespace PatNagle.User
         public int PeriodicWaitSeconds { get; set; } = 3;
 
         [PropertyMember]
+        [DisplayName("Enabled")]
+        [PropertyGroup("Periodic Key 2")]
+        public bool PeriodicKey2Enabled { get; set; }
+
+        [PropertyMember]
+        [DisplayName("Key")]
+        [PropertyGroup("Periodic Key 2")]
+        public Key PeriodicKey2 { get; set; } = Key.D2;
+
+        [PropertyMember]
+        [DisplayName("Delay (min)")]
+        [PropertyGroup("Periodic Key 2")]
+        [SliderLimits(1, 10, 1, 1, 1)]
+        public int PeriodicKey2DelayMinutes { get; set; } = 5;
+
+        [PropertyMember]
+        [DisplayName("Wait (sec)")]
+        [PropertyGroup("Periodic Key 2")]
+        [SliderLimits(1, 10, 1, 1, 1)]
+        public int PeriodicKey2WaitSeconds { get; set; } = 3;
+
+        [PropertyMember]
         [PropertyGroup("Topmost")]
         public Key TopmostKey { get; set; } = Key.T;
 
