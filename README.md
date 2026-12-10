@@ -12,8 +12,15 @@
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/lunatiq)
 
-## Screenshot
-<img width="737" height="579" alt="image" src="https://github.com/user-attachments/assets/e41421cd-db26-4fae-a225-82e6f91562d3" />
+## Screenshots
+<p>
+  <img src="docs/screenshots/main.png" alt="Main window" height="420" />
+  <img src="docs/screenshots/settings.png" alt="Settings window" height="420" />
+</p>
+
+**Themes:** Midnight, Ocean, Ember and Daylight, switchable in Settings.
+
+<img src="docs/screenshots/themes.png" alt="The four themes" />
 
 
 ## 💬 Contacts
@@ -50,7 +57,7 @@ The **Settings Menu** gives you full control over the detection logic. Here is w
 | **Mouse hook y offset** | Adjusts the click position vertically. |
 
 ### ⌨️ Controls & Hotkeys
-You can bind keys using the dropdowns and modifier checkboxes (`Alt`, `Control`).
+You can bind keys using the dropdowns and modifier toggles (`Alt`, `Control`).
 
 * **Cast Key:** The key bound to your fishing skill in WoW (e.g., `F`).
 * **Start/Stop:** Global hotkey to toggle the bot on/off.
